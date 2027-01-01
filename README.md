@@ -4,6 +4,11 @@ An agentic research assistant that compiles news and indexes it over time.
 
 ## Getting Started
 
+1. Install [astral (uv)](https://docs.astral.sh/uv/)
+2. `uv sync`
+3. Configure environment values: `cp .env.example .env`
+4. Local development: `uv run start`
+
 ## Environment
 
 `OPENROUTER_API_KEY`: See [openrouter](https://openrouter.ai/docs/quickstart).
