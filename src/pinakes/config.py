@@ -14,6 +14,7 @@ from dotenv import find_dotenv, load_dotenv
 @dataclass(frozen=True)
 class Config:
     openrouter_api_key: str
+    model_id: str = os.environ.get("MODEL_ID", "anthropic/claude-opus-5.5")
 
     @classmethod
     def from_env(cls) -> "Config":
