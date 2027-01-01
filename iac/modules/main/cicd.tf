@@ -8,6 +8,38 @@ locals {
   codebuild_id = "${local.id}-build"
 }
 
+resource "aws_ecr_repository" "research_agent" {
+  name                 = local.research_agent_id
+  image_tag_mutability = "MUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+resource "aws_ecr_lifecycle_policy" "research_agent" {
+  repository = aws_ecr_repository.research_agent.name
+
+  policy = <<EOF
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "Keep last 3 images",
+      "selection": {
+        "tagStatus": "any",
+        "countType": "imageCountMoreThan",
+        "countNumber": 3
+      },
+      "action": {
+        "type": "expire"
+      }
+    }
+  ]
+}
+EOF
+}
+
 resource "aws_codebuild_project" "research_agent" {
   name         = local.codebuild_id
   description  = "Builds and deploys the ${local.research_agent_id} Lambda image"

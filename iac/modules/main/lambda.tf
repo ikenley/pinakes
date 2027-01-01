@@ -4,40 +4,6 @@
 
 locals {
   research_agent_id = "${local.id}-lambda"
-
-  allowed_email_table_arn = "arn:aws:dynamodb:${local.aws_region}:${local.account_id}:table/${var.allowed_email_addresses_dynamo_table_name}"
-}
-
-resource "aws_ecr_repository" "research_agent" {
-  name                 = local.research_agent_id
-  image_tag_mutability = "MUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-}
-
-resource "aws_ecr_lifecycle_policy" "research_agent" {
-  repository = aws_ecr_repository.research_agent.name
-
-  policy = <<EOF
-{
-  "rules": [
-    {
-      "rulePriority": 1,
-      "description": "Keep last 3 images",
-      "selection": {
-        "tagStatus": "any",
-        "countType": "imageCountMoreThan",
-        "countNumber": 3
-      },
-      "action": {
-        "type": "expire"
-      }
-    }
-  ]
-}
-EOF
 }
 
 resource "aws_lambda_function" "research_agent" {
@@ -54,15 +20,9 @@ resource "aws_lambda_function" "research_agent" {
 
   environment {
     variables = {
-      INBOUND_MAIL_BUCKET = aws_s3_bucket.inbound_mail.id
-      ALLOWED_EMAIL_TABLE = var.allowed_email_addresses_dynamo_table_name
-      MODEL_ID            = var.model_id
-      AGENT_EMAIL_ADDRESS = var.inbound_email_address
-      AGENTCORE_MEMORY_ID = aws_bedrockagentcore_memory.research_agent.id
-
-      # Config SSM parameter name which stores sensitve values
-      # Read at runtime by the Lambda function
-      CONFIG_SSM_PARAM_NAME = aws_ssm_parameter.lambda_config.name
+      OPENROUTER_API_KEY = var.openrouter_api_key
+      MODEL_ID           = var.model_id
+      EXA_API_KEY        = var.exa_api_key
     }
   }
 
@@ -140,75 +100,38 @@ resource "aws_iam_policy" "research_agent" {
         ],
         "Resource" : "*"
       },
-      {
-        "Sid" : "ReadInboundMail",
-        "Effect" : "Allow",
-        "Action" : ["s3:GetObject"],
-        "Resource" : "${aws_s3_bucket.inbound_mail.arn}/inbound/*"
-      },
-      {
-        "Sid" : "ReadAllowedEmailAddresses",
-        "Effect" : "Allow",
-        "Action" : ["dynamodb:GetItem"],
-        "Resource" : local.allowed_email_table_arn
-      },
-      {
-        "Sid" : "Bedrock",
-        "Effect" : "Allow",
-        "Action" : [
-          "bedrock:InvokeModel",
-          "bedrock:InvokeModelWithResponseStream"
-        ],
-        "Resource" : "*"
-      },
-      {
-        "Sid" : "AgentCoreMemory",
-        "Effect" : "Allow",
-        "Action" : [
-          "bedrock-agentcore:CreateEvent",
-          "bedrock-agentcore:ListEvents",
-          "bedrock-agentcore:GetEvent",
-          "bedrock-agentcore:RetrieveMemoryRecords",
-          "bedrock-agentcore:ListMemoryRecords",
-          "bedrock-agentcore:GetMemoryRecord"
-        ],
-        "Resource" : [
-          aws_bedrockagentcore_memory.research_agent.arn,
-          "${aws_bedrockagentcore_memory.research_agent.arn}/*"
-        ]
-      },
-      {
-        "Sid" : "AllowSendEmail",
-        "Effect" : "Allow",
-        "Action" : [
-          "ses:SendEmail",
-          "ses:SendRawEmail"
-        ],
-        "Resource" : aws_ses_domain_identity.inbound.arn
-      },
-      {
-        "Sid" : "GetSSMParams",
-        "Effect" : "Allow",
-        "Action" : [
-          "ssm:GetParameter"
-        ],
-        "Resource" : aws_ssm_parameter.lambda_config.arn
-      },
-      {
-        # Required to read the SecureString above; scoped so the key can only
-        # be used through SSM.
-        "Sid" : "DecryptSSMParams",
-        "Effect" : "Allow",
-        "Action" : [
-          "kms:Decrypt"
-        ],
-        "Resource" : "*",
-        "Condition" : {
-          "StringEquals" : {
-            "kms:ViaService" : "ssm.${local.aws_region}.amazonaws.com"
-          }
-        }
-      },
+      # {
+      #   "Sid" : "AllowSendEmail",
+      #   "Effect" : "Allow",
+      #   "Action" : [
+      #     "ses:SendEmail",
+      #     "ses:SendRawEmail"
+      #   ],
+      #   "Resource" : aws_ses_domain_identity.inbound.arn
+      # },
+      # {
+      #   "Sid" : "GetSSMParams",
+      #   "Effect" : "Allow",
+      #   "Action" : [
+      #     "ssm:GetParameter"
+      #   ],
+      #   "Resource" : aws_ssm_parameter.lambda_config.arn
+      # },
+      # {
+      #   # Required to read the SecureString above; scoped so the key can only
+      #   # be used through SSM.
+      #   "Sid" : "DecryptSSMParams",
+      #   "Effect" : "Allow",
+      #   "Action" : [
+      #     "kms:Decrypt"
+      #   ],
+      #   "Resource" : "*",
+      #   "Condition" : {
+      #     "StringEquals" : {
+      #       "kms:ViaService" : "ssm.${local.aws_region}.amazonaws.com"
+      #     }
+      #   }
+      # },
     ]
   })
 }
