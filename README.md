@@ -19,14 +19,32 @@ An agentic research assistant that compiles news and indexes it over time.
 
 ## Structure
 
+iac: Stores Terraform scripts to manage the AWS hosting infrastructure
+scripts: Ad hoc scripts for things such as deployment
+src: The source code
+tests: `pytest` tests
+
 ## Hosting
 
-This runs in AWS with the folowing structure:
+
+
+## Terraform + AWS Cloud Hosting
+
+This project uses Terraform to manage the AWS cloud infrastructure. 
+
+The basic structure is:
 Event Bridge Scheduled Event > Lambda, Strands, OpenRouter > DyanamoDB > SES
 1. An EventBridge Scheduler triggers a Lambda Function on a CRON cadence
 2. The Lambda runs the Strands SDK with OpenRouter for inference. It uses [Exa](https://exa.ai/) to search about a given topic and summarize recent news.
 3. DynamoDB stores a log of the summaries and sources.
 4. SES sends an email summary of updates.
+
+To make updates:
+```
+cd iac/projects/dev
+terraform init
+terraform apply
+```
 
 ## Why Pinakes?
 
