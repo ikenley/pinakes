@@ -36,9 +36,10 @@ def run(config: Config):
     # Get previous summaries from DynamoDB
     # Get summary from agent
     agent_response = run_agent(
-        prompt=f"What are general strategies for fantasy football drafting?",
+        prompt=f"Search for the news about the Boston Red Sox from the past week and summarize it in a few sentences. Include sources.",
         api_key=config.openrouter_api_key,
         model_id=config.model_id,
+        exa_api_key=config.exa_api_key,
     )
     # Store summary and sources in DynamoDB
     # Send summary to subscribers via SES

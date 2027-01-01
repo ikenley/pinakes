@@ -1,14 +1,17 @@
 """Strands agent wrapper around OpenRouter with AgentCore Memory."""
 
-import os
+from datetime import datetime, timezone
 from functools import cache
 
 from strands import Agent
 from strands.models.openai import OpenAIModel
-
-from pinakes.config import Config
+from strands.tools.mcp import MCPClient
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+
+# Naming tools replaces Exa's defaults, which include billable agent runs.
+# The advanced search tool is the one that supports published-date filters.
+EXA_MCP_URL = "https://mcp.exa.ai/mcp?tools=web_search_advanced_exa,web_fetch_exa"
 
 SYSTEM_PROMPT = (
     "You are a helpful assistant that chats over email. "
@@ -33,11 +36,14 @@ def _get_model(api_key: str, model_id: str) -> OpenAIModel:
     )
 
 
-def run_agent(prompt: str, api_key: str, model_id: str) -> str:
-    agent = Agent(
-        model=_get_model(api_key, model_id),
-        system_prompt=SYSTEM_PROMPT,
-        callback_handler=None,
-    )
-    result = agent(prompt)
-    return str(result)
+def run_agent(prompt: str, api_key: str, model_id: str, exa_api_key: str) -> str:
+    today = datetime.now(timezone.utc).date().isoformat()
+    # Connect per run so warm Lambda invocations never reuse a stale session.
+    with MCPClient(url=EXA_MCP_URL, headers={"x-api-key": exa_api_key}) as exa:
+        agent = Agent(
+            model=_get_model(api_key, model_id),
+            system_prompt=f"{SYSTEM_PROMPT} Today's date is {today} (UTC).",
+            callback_handler=None,
+            tools=exa.list_tools_sync(),
+        )
+        return str(agent(prompt))
