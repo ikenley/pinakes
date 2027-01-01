@@ -4,9 +4,18 @@ An agentic research assistant that compiles news and indexes it over time.
 
 ## Getting Started
 
+1. Install [astral (uv)](https://docs.astral.sh/uv/)
+2. `uv sync`
+3. Configure environment values: `cp .env.example .env`
+4. Local development: `uv run start`
+
 ## Environment
 
 `OPENROUTER_API_KEY`: See [openrouter](https://openrouter.ai/docs/quickstart).
+
+`MODEL_ID` (optional): An [OpenRouter model ID](https://openrouter.ai/models).
+
+`EXA_API_KEY`: See [Exa](https://exa.ai/docs/get-started/quickstart). Used to search the web through the [Exa MCP server](https://exa.ai/docs/reference/exa-mcp).
 
 ## Structure
 
