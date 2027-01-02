@@ -23,6 +23,7 @@ resource "aws_lambda_function" "research_agent" {
       OPENROUTER_API_KEY = var.openrouter_api_key
       MODEL_ID           = var.model_id
       EXA_API_KEY        = var.exa_api_key
+      FROM_EMAIL_ADDRESS = "pinakes@${var.ses_email_domain}"
     }
   }
 
