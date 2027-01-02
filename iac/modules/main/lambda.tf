@@ -23,6 +23,7 @@ resource "aws_lambda_function" "research_agent" {
       OPENROUTER_API_KEY = var.openrouter_api_key
       MODEL_ID           = var.model_id
       EXA_API_KEY        = var.exa_api_key
+      FROM_EMAIL_ADDRESS = "pinakes@${var.ses_email_domain}"
     }
   }
 
@@ -100,15 +101,17 @@ resource "aws_iam_policy" "research_agent" {
         ],
         "Resource" : "*"
       },
-      # {
-      #   "Sid" : "AllowSendEmail",
-      #   "Effect" : "Allow",
-      #   "Action" : [
-      #     "ses:SendEmail",
-      #     "ses:SendRawEmail"
-      #   ],
-      #   "Resource" : aws_ses_domain_identity.inbound.arn
-      # },
+      {
+        "Sid" : "AllowSendEmail",
+        "Effect" : "Allow",
+        "Action" : [
+          "ses:SendEmail",
+          "ses:SendRawEmail"
+        ],
+        "Resource" : [
+          "arn:aws:ses:${local.aws_region}:${local.account_id}:identity/${var.ses_email_domain}"
+        ]
+      },
       # {
       #   "Sid" : "GetSSMParams",
       #   "Effect" : "Allow",

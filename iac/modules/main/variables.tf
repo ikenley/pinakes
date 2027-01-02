@@ -47,3 +47,13 @@ variable "exa_api_key" {
   description = "EXA API key used by the Strands agent"
   type        = string
 }
+
+variable "ses_email_domain" {
+  description = "SES verified domain used for sending emails"
+  type        = string
+}
+
+variable "subscriber_emails_csv" {
+  description = "Comma-separated list of subscriber emails for the research agent"
+  type        = string
+}

@@ -36,4 +36,7 @@ module "main" {
   openrouter_api_key = var.openrouter_api_key
   model_id           = "anthropic/claude-sonnet-5.6"
   exa_api_key        = var.exa_api_key
+
+  ses_email_domain      = "ikenley.com"
+  subscriber_emails_csv = var.subscriber_emails_csv
 }

@@ -13,14 +13,19 @@ resource "aws_scheduler_schedule" "research_agent" {
   group_name = aws_scheduler_schedule_group.research_agent.name
 
   flexible_time_window {
-    mode = "OFF"
+    mode                      = "FLEXIBLE"
+    maximum_window_in_minutes = 60
   }
 
   schedule_expression = "cron(15 5 ? * FRI *)" # Every Friday at 5:15 AM UTC
 
   target {
-    arn      = aws_lambda_function.research_agent.arn
-    input    = jsonencode({ "topic_id" : "boston-redsox" })
+    arn = aws_lambda_function.research_agent.arn
+    input = jsonencode({
+      "topic_id" : "boston-redsox",
+      "topic_name" : "Boston Red Sox",
+      "subscriber_emails" : var.subscriber_emails_csv
+    })
     role_arn = aws_iam_role.research_agent_scheduler.arn
   }
 }

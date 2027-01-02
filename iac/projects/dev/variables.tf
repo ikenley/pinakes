@@ -10,3 +10,8 @@ variable "exa_api_key" {
   type        = string
   sensitive   = true
 }
+
+variable "subscriber_emails_csv" {
+  description = "Comma-separated list of subscriber emails for the research agent"
+  type        = string
+}

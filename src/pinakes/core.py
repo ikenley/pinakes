@@ -1,17 +1,15 @@
 """Core business logic"""
 
 from dataclasses import dataclass
+import logging
 from typing import Any
+
+import boto3
 from pinakes.config import Config
 from pinakes.agent import run_agent
+from pinakes.email_utils import send_email
 
-
-@dataclass(frozen=True)
-class ResearchParams:
-    """Parameters for the research task."""
-
-    topic: str
-    subscriber_emails: list[str]
+logger = logging.getLogger()
 
 
 @dataclass(frozen=True)
@@ -30,9 +28,17 @@ class JobSummary:
     message: str
 
 
-def run(config: Config):
+def run(
+    config: Config,
+    ses: boto3.client,
+    topic_id: str,
+    topic_name: str,
+    subscriber_emails: list[str],
+) -> JobSummary:
     """Run the core business logic of the application."""
-    # Params: topic, subscriber_emails
+    logger.info(
+        f"Running core logic for topic '{topic_name}' with subscribers: {subscriber_emails}"
+    )
     # Get previous summaries from DynamoDB
     # Get summary from agent
     agent_response = run_agent(
@@ -43,7 +49,14 @@ def run(config: Config):
     )
     # Store summary and sources in DynamoDB
     # Send summary to subscribers via SES
+    for email in subscriber_emails:
+        send_email(
+            ses=ses,
+            from_address=config.from_email_address,
+            to_address=email,
+            subject=f"Weekly Summary: {topic_name}",
+            message_text=agent_response,
+        )
 
     # Placeholder for core logic implementation
-    print("Running core business logic...")
     return JobSummary(status="success", message=agent_response)

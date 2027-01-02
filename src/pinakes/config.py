@@ -14,7 +14,8 @@ DEFAULT_MODEL_ID = "anthropic/claude-opus-5.6"
 class Config:
     openrouter_api_key: str
     exa_api_key: str
-    model_id: str = DEFAULT_MODEL_ID
+    from_email_address: str
+    model_id: str = (DEFAULT_MODEL_ID,)
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -22,6 +23,7 @@ class Config:
         return cls(
             openrouter_api_key=os.environ["OPENROUTER_API_KEY"],
             exa_api_key=os.environ["EXA_API_KEY"],
+            from_email_address=os.environ["FROM_EMAIL_ADDRESS"],
             model_id=os.environ.get("MODEL_ID", DEFAULT_MODEL_ID),
         )
 
