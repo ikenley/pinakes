@@ -19,3 +19,15 @@ data "aws_ssm_parameter" "private_subnets" {
 data "aws_ssm_parameter" "codestar_connection_arn" {
   name = "${local.core_output_prefix}/codestar_connection_arn"
 }
+
+# Get placeholder ECR image to bootstrap the Lambda function 
+# This is a workaround to prevent the circular dependency with the CI/CD pipeline
+data "aws_ecr_repository" "placeholder" {
+  name = "ik-dev-storybook-lambda"
+}
+data "aws_ecr_images" "placeholder" {
+  repository_name = "ik-dev-storybook-lambda"
+}
+locals {
+  placeholder_image_uri = "${data.aws_ecr_repository.placeholder.repository_url}:${data.aws_ecr_images.placeholder.image_ids[0].image_tag}"
+}

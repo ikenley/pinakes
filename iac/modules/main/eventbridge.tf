@@ -56,7 +56,7 @@ resource "aws_iam_role_policy" "research_agent_scheduler" {
         Sid      = "InvokeRevisitPrediction"
         Effect   = "Allow"
         Action   = ["lambda:InvokeFunction"]
-        Resource = [module.research_agent_lambda.lambda_function_arn]
+        Resource = [aws_lambda_function.research_agent.arn]
       },
       {
         Sid      = "DeadLetter"

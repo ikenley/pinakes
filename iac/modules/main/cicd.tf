@@ -49,7 +49,7 @@ resource "aws_codebuild_project" "research_agent" {
     type            = "GITHUB"
     location        = var.source_repository_url
     git_clone_depth = 1
-    buildspec       = "src/buildspec.yml"
+    buildspec       = "buildspec.yml"
   }
 
   source_version = var.git_branch

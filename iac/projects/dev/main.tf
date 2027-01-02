@@ -34,6 +34,6 @@ module "main" {
   git_branch            = "terraform" # TODO revert to "main"
 
   openrouter_api_key = var.openrouter_api_key
-  model_id           = "anthropic/claude-opus-5.6"
+  model_id           = "anthropic/claude-sonnet-5.6"
   exa_api_key        = var.exa_api_key
 }

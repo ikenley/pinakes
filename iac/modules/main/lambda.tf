@@ -12,7 +12,7 @@ resource "aws_lambda_function" "research_agent" {
   role          = aws_iam_role.research_agent.arn
 
   # Placeholder image uri; the real image is pushed by src/build_and_push.sh
-  image_uri    = "924586450630.dkr.ecr.us-east-1.amazonaws.com/ik-dev-storybook-lambda:20260226"
+  image_uri    = local.placeholder_image_uri
   package_type = "Image"
 
   timeout     = 300 # 5 minutes
@@ -153,21 +153,4 @@ resource "aws_security_group_rule" "research_agent_egress_https" {
   to_port           = 443
   protocol          = "tcp"
   cidr_blocks       = ["0.0.0.0/0"]
-}
-
-
-#------------------------------------------------------------------------------
-# Lambda config SSM parameter for sensitive values
-#------------------------------------------------------------------------------
-resource "aws_ssm_parameter" "lambda_config" {
-  name      = "${local.output_prefix}/lambda_config"
-  type      = "SecureString"
-  overwrite = true
-  value = jsonencode({
-    "OPENROUTER_API_KEY" : "TODO"
-  })
-
-  lifecycle {
-    ignore_changes = [value]
-  }
 }

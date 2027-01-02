@@ -25,7 +25,9 @@ def test_core_passes_config_to_agent(monkeypatch):
     run_agent = MagicMock(return_value="summary")
     monkeypatch.setattr(core, "run_agent", run_agent)
 
-    core.run(Config(openrouter_api_key="router-key", exa_api_key="exa-key", model_id="m"))
+    core.run(
+        Config(openrouter_api_key="router-key", exa_api_key="exa-key", model_id="m")
+    )
 
     kwargs = run_agent.call_args.kwargs
     assert kwargs["api_key"] == "router-key"
@@ -34,7 +36,6 @@ def test_core_passes_config_to_agent(monkeypatch):
 
 
 def test_from_env_reads_keys_and_model(monkeypatch):
-    monkeypatch.setattr("pinakes.config.load_dotenv", lambda: None)
     monkeypatch.setenv("OPENROUTER_API_KEY", "router-key")
     monkeypatch.setenv("EXA_API_KEY", "exa-key")
     monkeypatch.setenv("MODEL_ID", "some/model")

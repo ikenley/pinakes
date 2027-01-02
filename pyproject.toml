@@ -12,8 +12,8 @@ dependencies = [
 ]
 
 [project.scripts]
-pinakes = "pinakes:main"
-start = "pinakes:main"
+pinakes = "pinakes.local:main"
+start = "pinakes.local:main"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]

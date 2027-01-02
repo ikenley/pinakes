@@ -2,6 +2,13 @@
 
 An agentic research assistant that compiles news and indexes it over time.
 
+## Why Pinakes?
+
+[Pinakes](https://en.wikipedia.org/wiki/Pinakes) is
+> The Pinakes (Ancient Greek: Πίνακες 'tables', plural of πίναξ pinax) is a lost bibliographic work composed by Callimachus (310/305–240 BCE) that is popularly considered to be the first library catalog in the West; its contents were based upon the holdings of the Library of Alexandria during Callimachus's tenure there during the third century BCE.
+
+My hope is that this will allow people (primarily myself, to be honest) to gather, index, and accumulate knowledge.
+
 ## Getting Started
 
 1. Install [astral (uv)](https://docs.astral.sh/uv/)
@@ -24,10 +31,6 @@ scripts: Ad hoc scripts for things such as deployment
 src: The source code
 tests: `pytest` tests
 
-## Hosting
-
-
-
 ## Terraform + AWS Cloud Hosting
 
 This project uses Terraform to manage the AWS cloud infrastructure. 
@@ -45,10 +48,3 @@ cd iac/projects/dev
 terraform init
 terraform apply
 ```
-
-## Why Pinakes?
-
-[Pinakes](https://en.wikipedia.org/wiki/Pinakes) is
-> The Pinakes (Ancient Greek: Πίνακες 'tables', plural of πίναξ pinax) is a lost bibliographic work composed by Callimachus (310/305–240 BCE) that is popularly considered to be the first library catalog in the West; its contents were based upon the holdings of the Library of Alexandria during Callimachus's tenure there during the third century BCE.
-
-My hope is that this will allow people (primarily myself, to be honest) to gather, index, and accumulate knowledge.

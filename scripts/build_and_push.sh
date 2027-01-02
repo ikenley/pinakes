@@ -10,7 +10,8 @@ FUNCTION_NAME="$REPO"
 TAG="$(date +%Y%m%d%H%M%S)"
 IMAGE_URI="$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/$REPO:$TAG"
 
-cd "$(dirname "$0")"
+# The Dockerfile builds from the repository root
+cd "$(dirname "$0")/.."
 
 aws ecr get-login-password --region "$REGION" --profile "$PROFILE" |
   docker login --username AWS --password-stdin "$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com"
