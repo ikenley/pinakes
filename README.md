@@ -2,6 +2,13 @@
 
 An agentic research assistant that compiles news and indexes it over time.
 
+## Why Pinakes?
+
+[Pinakes](https://en.wikipedia.org/wiki/Pinakes) is
+> The Pinakes (Ancient Greek: Πίνακες 'tables', plural of πίναξ pinax) is a lost bibliographic work composed by Callimachus (310/305–240 BCE) that is popularly considered to be the first library catalog in the West; its contents were based upon the holdings of the Library of Alexandria during Callimachus's tenure there during the third century BCE.
+
+My hope is that this will allow people (primarily myself, to be honest) to gather, index, and accumulate knowledge.
+
 ## Getting Started
 
 1. Install [astral (uv)](https://docs.astral.sh/uv/)
@@ -19,18 +26,25 @@ An agentic research assistant that compiles news and indexes it over time.
 
 ## Structure
 
-## Hosting
+iac: Stores Terraform scripts to manage the AWS hosting infrastructure
+scripts: Ad hoc scripts for things such as deployment
+src: The source code
+tests: `pytest` tests
 
-This runs in AWS with the folowing structure:
+## Terraform + AWS Cloud Hosting
+
+This project uses Terraform to manage the AWS cloud infrastructure. 
+
+The basic structure is:
 Event Bridge Scheduled Event > Lambda, Strands, OpenRouter > DyanamoDB > SES
 1. An EventBridge Scheduler triggers a Lambda Function on a CRON cadence
 2. The Lambda runs the Strands SDK with OpenRouter for inference. It uses [Exa](https://exa.ai/) to search about a given topic and summarize recent news.
 3. DynamoDB stores a log of the summaries and sources.
 4. SES sends an email summary of updates.
 
-## Why Pinakes?
-
-[Pinakes](https://en.wikipedia.org/wiki/Pinakes) is
-> The Pinakes (Ancient Greek: Πίνακες 'tables', plural of πίναξ pinax) is a lost bibliographic work composed by Callimachus (310/305–240 BCE) that is popularly considered to be the first library catalog in the West; its contents were based upon the holdings of the Library of Alexandria during Callimachus's tenure there during the third century BCE.
-
-My hope is that this will allow people (primarily myself, to be honest) to gather, index, and accumulate knowledge.
+To make updates:
+```
+cd iac/projects/dev
+terraform init
+terraform apply
+```
